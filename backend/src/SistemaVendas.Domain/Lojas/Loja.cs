@@ -62,6 +62,18 @@ public class Loja : Entidade
     public TimeOnly HorarioInicio { get; set; } = new(9, 0);
     public TimeOnly HorarioFim { get; set; } = new(20, 0);
 
+    /// <summary>
+    /// Quando o dono terminou (ou dispensou) o assistente de configuração. Vazio: o painel abre o passo a passo.
+    /// Lojas de antes do assistente nascem com a data da migração.
+    /// </summary>
+    public DateTimeOffset? AssistenteConcluidoEm { get; set; }
+
+    /// <summary>Passos do assistente que só o dono pode dar como feitos (ex.: "loja", "robo"). Ver <see cref="RegrasAssistente"/>.</summary>
+    public List<string> AssistenteConfirmados { get; set; } = [];
+
+    /// <summary>Passos que o dono deixou para depois.</summary>
+    public List<string> AssistentePulados { get; set; } = [];
+
     public bool PodeAtender(string telefone) => AtenderTodos || NumerosPermitidos.Contains(telefone);
 
     /// <summary>Normaliza a lista: só dígitos, sem repetidos; aceita número sem DDI e completa com 55.</summary>
