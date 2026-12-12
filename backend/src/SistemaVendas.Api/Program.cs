@@ -96,7 +96,11 @@ if (app.Configuration.GetValue<bool>("Banco:MigrarAoIniciar"))
     if (app.Environment.IsDevelopment())
         await SeedDesenvolvimento.ExecutarAsync(db);
     else
+    {
+        // Em produção a loja demo (SeedDesenvolvimento) nunca é criada; só a primeira loja da configuração.
         await PrimeiraLoja.CriarSeNecessarioAsync(db, app.Configuration, app.Logger);
+        await PrimeiraLoja.AvisarLoginDeDemonstracaoAsync(db, app.Logger);
+    }
 }
 
 if (app.Environment.IsDevelopment())

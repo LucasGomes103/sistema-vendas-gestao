@@ -24,6 +24,9 @@ Ordem sugerida para levar o sistema da versão teste para uma loja em operação
 - [ ] **Trocar a senha do banco do Supabase** (vazou no chat) e atualizar `ConnectionStrings__Banco` no Render.
 - [ ] **Revogar os tokens antigos da Meta** e gerar um token permanente de usuário do sistema (Meta Business → Usuários do sistema).
 - [ ] **Remover o login de demonstração `dono@demo.local`** (tela Usuários): criar o dono real com senha forte, depois excluir o demo.
+  A loja `demo` só é criada em desenvolvimento; em produção a API recusa criar a primeira loja com `@demo.local` ou
+  `Demo@123` e avisa no log do Render (`SEGURANÇA: o login de demonstração ...`) enquanto algum `@demo.local` existir.
+  Se o e-mail de demonstração estiver em `Plataforma__Admins`, troque pelo e-mail novo antes de excluir.
 - [ ] Apagar `PrimeiraLoja__DonoSenha` do Render depois da primeira subida.
 - [ ] `Simulador__Habilitado=false`.
 - [ ] Cada pessoa da loja com o próprio usuário e o papel certo (Dono, Vendedor, Entregador); ninguém compartilha senha.
