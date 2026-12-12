@@ -1463,6 +1463,20 @@ namespace SistemaVendas.Infrastructure.Dados.Migracoes
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AssistenteConcluidoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("assistente_concluido_em");
+
+                    b.PrimitiveCollection<List<string>>("AssistenteConfirmados")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("assistente_confirmados");
+
+                    b.PrimitiveCollection<List<string>>("AssistentePulados")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("assistente_pulados");
+
                     b.Property<bool>("AtenderTodos")
                         .HasColumnType("boolean")
                         .HasColumnName("atender_todos");

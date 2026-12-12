@@ -505,3 +505,28 @@ Para a ida à produção (custos, variáveis, segurança, LGPD), ver [producao/c
   regras do cadastro: 8 caracteres, com letra e número). Vazio mantém a senha. As sessões abertas do dono caem, e a
   auditoria registra "senha do dono redefinida" (sem a senha).
 - Para alguém da equipe, o próprio dono já redefine em **Usuários**.
+
+## Assistente de configuração (SaaS fase 5)
+
+### Checklist da loja nova (API)
+
+A loja que nasce pelo `/cadastro` tem um checklist de 7 passos para ficar pronta para vender sem suporte:
+
+| Passo | Fica feito quando |
+|-------|-------------------|
+| Dados da loja | o dono salva nome, tipo de loja e horário de atendimento (`PUT /config/loja`) |
+| Produtos e estoque | existe pelo menos um produto com saldo disponível (o mesmo que aparece na vitrine) |
+| WhatsApp | a loja tem a conta oficial conectada (botão da Meta ou token colado); a loja da ponte por QR conta como conectada |
+| Pix e cartão | a chave Pix está pronta ou o Mercado Pago está conectado |
+| Frete e entregas | o frete por km está ativo com o CEP da loja. Some da conta no plano sem entregas (Essencial) |
+| Robô de atendimento | o dono confirma que revisou as mensagens do robô |
+| Teste no simulador | existe pelo menos uma conversa no simulador |
+
+Produtos, WhatsApp e pagamento são obrigatórios: sem eles a loja não aparece como "pronta para vender". Qualquer passo
+pode ficar para depois (pular) e voltar a pendente. Rotas, só para o dono: `GET /config/assistente`,
+`POST /config/assistente/{passo}/confirmar` (loja e robô), `POST /config/assistente/{passo}/pular`
+(`{ "pular": true|false }`), `POST /config/assistente/concluir` e `/reabrir`, e `GET/PUT /config/loja`. Mudar o nome
+da loja renova a sessão, então o menu já mostra o nome novo.
+
+As lojas que já existiam antes do assistente (ECS Fish, demo e as cadastradas até aqui) ficam com o assistente
+concluído pela migração e não veem o passo a passo.
