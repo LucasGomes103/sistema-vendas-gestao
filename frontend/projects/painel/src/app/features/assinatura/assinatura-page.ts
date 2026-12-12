@@ -109,12 +109,10 @@ export function rotuloSituacao(a: AssinaturaLoja): { texto: string; classe: 'ok'
           <div class="usos">
             @for (l of linhasDeUso(); track l.rotulo) {
               <div class="uso">
-                <div class="rotulo">
-                  <span>{{ l.rotulo }}</span>
-                  <strong [class.cheio]="l.limite !== null && l.valor >= l.limite">
-                    {{ l.valor | number }}{{ l.limite === null ? '' : ' de ' + (l.limite | number) }}
-                  </strong>
-                </div>
+                <span class="rotulo">{{ l.rotulo }}</span>
+                <strong class="valor" [class.cheio]="l.limite !== null && l.valor >= l.limite">
+                  {{ l.valor | number }}@if (l.limite !== null) {<small> de {{ l.limite | number }}</small>}
+                </strong>
                 @if (l.limite !== null) {
                   <mat-progress-bar mode="determinate" [value]="l.porcentagem" [class.cheia]="l.porcentagem >= 100" [class.quase]="l.porcentagem >= 80 && l.porcentagem < 100" />
                 } @else {
@@ -188,10 +186,24 @@ export function rotuloSituacao(a: AssinaturaLoja): { texto: string; classe: 'ok'
     .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .perigo { --mat-button-outlined-label-text-color: var(--mat-sys-error); }
     .assinar { margin-top: 12px; }
-    .usos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 4px 0 8px; }
-    .uso .rotulo { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-    .uso strong.cheio { color: var(--sv-alerta); }
+    // Quatro indicadores do mesmo tamanho: rótulo em cima, número embaixo e a barra sempre no pé, na mesma altura.
+    .usos { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 8px; }
+    .uso {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--mat-sys-surface-container-low);
+      border: 1px solid var(--mat-sys-outline-variant);
+    }
+    .uso .rotulo { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-medium); }
+    .uso .valor { font: var(--mat-sys-title-large); white-space: nowrap; }
+    .uso .valor small { font: var(--mat-sys-body-medium); color: var(--mat-sys-on-surface-variant); }
+    .uso .valor.cheio { color: var(--sv-alerta); }
+    .uso mat-progress-bar, .uso .sem-limite { margin-top: auto; }
     .sem-limite { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+    @media (max-width: 1023px) { .usos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     mat-progress-bar { border-radius: 4px; }
     .quase { --mat-progress-bar-active-indicator-color: var(--sv-alerta); }
     .cheia { --mat-progress-bar-active-indicator-color: var(--mat-sys-error); }

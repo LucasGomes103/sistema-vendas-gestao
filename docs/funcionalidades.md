@@ -561,5 +561,7 @@ concluído pela migração e não veem o passo a passo.
 
 - Dicas e erros dos campos com mais de uma linha (texto longo ou tela de celular) não ficam mais por cima do campo de
   baixo: a mensagem ocupa espaço e empurra o resto (regra global em `styles.scss`, vale para todo o painel).
+- Assinatura → Uso do plano: os quatro indicadores (conversas, respostas com IA, usuários, produtos) viraram cartões
+  do mesmo tamanho, com o rótulo em cima, o número embaixo e a barra sempre no pé (4 por linha; 2 no celular).
 - Configuração: o bloco "WhatsApp: quem o robô pode atender" não passa mais da borda no celular e tem o mesmo
   espaçamento dos outros blocos.
