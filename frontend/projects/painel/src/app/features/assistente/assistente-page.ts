@@ -220,7 +220,7 @@ export class AssistentePage {
       await this.assistente.concluir();
       const pronta = this.assistente.valor()?.prontaParaVender;
       this.snack.open(
-        pronta ? 'Loja pronta para vender!' : 'Assistente fechado. O que ficou para depois está em Configuração → Primeiros passos.',
+        pronta ? 'Loja pronta para vender!' : 'Assistente fechado. Enquanto faltar algo para vender, a faixa no topo leva de volta para ele.',
         'OK',
         { duration: 6000 },
       );

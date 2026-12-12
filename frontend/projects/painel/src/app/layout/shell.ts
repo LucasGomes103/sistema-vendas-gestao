@@ -49,7 +49,7 @@ export class Shell {
   private readonly dialog = inject(MatDialog);
   private readonly alertas = inject(AlertasQuentes);
   protected readonly assinatura = inject(AssinaturaAtual);
-  private readonly assistente = inject(AssistenteLoja);
+  protected readonly assistente = inject(AssistenteLoja);
 
   constructor() {
     void this.assinatura.carregar();
@@ -59,6 +59,10 @@ export class Shell {
       void this.alertas.atualizar();
       atualizarACada(8000, () => void this.alertas.atualizar());
     }
+    // Depois de configurar algo em outra tela, a faixa e o menu se atualizam na próxima navegação.
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
+      if (this.assistente.faltaConfigurar()) void this.assistente.carregar();
+    });
     effect(() => {
       if (this.auth.ehEntregador() && !this.url().startsWith('/entregas')) void this.router.navigateByUrl('/entregas');
     });
@@ -103,7 +107,7 @@ export class Shell {
     const itens = this.todos
       .filter((i) => i.rota !== '/entregas' || this.assinatura.temEntregas())
       // Primeiros passos só aparece enquanto o assistente está aberto (depois fica em Configuração).
-      .filter((i) => i.rota !== '/primeiros-passos' || (this.assistente.pendente() && !this.auth.modoSuporte()))
+      .filter((i) => i.rota !== '/primeiros-passos' || (this.assistente.faltaConfigurar() && !this.auth.modoSuporte()))
       .map((i) => (icones[i.rota] ? { ...i, icone: icones[i.rota] } : i));
     return this.auth.ehEntregador()
       ? itens.filter((i) => i.entregador)
@@ -138,6 +142,20 @@ export class Shell {
     if (a.situacao === 'Teste' && a.testeAte && new Date(a.testeAte).getTime() - Date.now() < 3 * 86_400_000 && a.mpStatus !== 'authorized')
       return { bloqueada: false, icone: 'hourglass_top', botao: 'Assinar', texto: `Seu teste grátis acaba em ${data(a.testeAte)}.` };
     return null;
+  });
+
+  /** Faixa do topo enquanto falta configurar a loja (some na própria tela do assistente). */
+  protected readonly faixaPrimeirosPassos = computed(() => {
+    if (!this.auth.ehDono() || this.auth.modoSuporte() || !this.assistente.faltaConfigurar()) return null;
+    if (this.url().startsWith('/primeiros-passos')) return null;
+    const v = this.assistente.valor()!;
+    const faltam = this.assistente.faltando().map((p) => p.titulo);
+    return {
+      texto: v.prontaParaVender
+        ? `Configuração da loja: ${v.resolvidos} de ${v.total} passos.`
+        : `Sua loja ainda não está pronta para vender. Falta: ${faltam.join(', ')}.`,
+      botao: 'Continuar configuração',
+    };
   });
 
   protected readonly saindoDoSuporte = signal(false);

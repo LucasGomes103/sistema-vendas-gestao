@@ -534,7 +534,9 @@ concluído pela migração e não veem o passo a passo.
 ### Tela "Primeiros passos" (painel)
 
 - Loja nova: ao abrir o painel, o dono cai em **Primeiros passos** (`/primeiros-passos`) até concluir ou fechar o
-  assistente. O item aparece no menu enquanto o assistente está aberto (no celular, no menu da conta).
+  assistente. Enquanto o assistente está aberto **ou** a loja ainda não está pronta para vender (mesmo depois de
+  fechar o assistente), o item "Primeiros passos" fica no menu (no celular, no menu da conta) e todas as telas mostram
+  uma faixa no topo com o que falta e o botão "Continuar configuração". A faixa se atualiza a cada troca de tela.
 - À esquerda, a lista dos passos com o que está pronto, o que ficou para depois e o que é necessário para vender;
   no celular a lista rola de lado. Abre no primeiro passo que falta, e "Próximo" pula os que já ficaram prontos sozinhos.
 - Cada passo usa o mesmo bloco da tela de Configuração: dados da loja (nome, tipo, horário, novo), WhatsApp oficial e

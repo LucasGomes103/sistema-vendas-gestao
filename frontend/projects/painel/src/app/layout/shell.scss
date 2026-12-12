@@ -116,6 +116,14 @@
     }
   }
 
+  // Rótulo de duas palavras ("Primeiros passos") quebra em duas linhas centralizadas, dentro do trilho.
+  .rotulo {
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
   &.desabilitado {
     opacity: 0.38;
     cursor: default;
@@ -250,4 +258,10 @@ main {
   color: var(--mat-sys-on-error-container);
   background: var(--mat-sys-error-container);
   border-bottom-color: var(--mat-sys-error);
+}
+
+.faixa-primeiros-passos {
+  color: var(--mat-sys-on-secondary-container);
+  background: var(--mat-sys-secondary-container);
+  border-bottom-color: var(--mat-sys-outline-variant);
 }
