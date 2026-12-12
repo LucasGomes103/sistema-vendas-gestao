@@ -15,7 +15,7 @@ public static class RegrasCadastro
     /// <summary>Caminhos do site que não podem virar endereço de vitrine.</summary>
     public static readonly HashSet<string> Reservados = new(StringComparer.Ordinal)
     {
-        "painel", "api", "health", "privacidade", "termos", "assets", "admin", "administrador", "cadastro", "planos",
+        "painel", "api", "health", "privacidade", "termos", "inicio", "assets", "admin", "administrador", "cadastro", "planos",
         "login", "entrar", "www", "static", "favicon", "robots", "sitemap", "app", "suporte", "ajuda", "blog", "contato",
         "conta", "loja", "lojas", "demo", "teste", "precos", "sistema", "plataforma", "webhooks", "public"
     };

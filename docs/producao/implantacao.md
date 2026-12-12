@@ -46,11 +46,8 @@ Caddy com HTTPS e backup diário). Instalação: `bash infra/producao/instalar.s
 
 ### Domínio próprio
 
-1. Registrar o domínio no [Registro.br](https://registro.br) e apontar os DNS para o Cloudflare (plano grátis).
-2. No Cloudflare Pages → Custom domains, adicionar `www.<dominio>` e/ou `<dominio>`.
-3. No Render, trocar `Vitrine__UrlBase` para `https://<dominio>` (é o link que o robô manda ao cliente).
-4. Na Meta e no Mercado Pago, cadastrar os webhooks com o domínio novo (abaixo). O endereço `onrender.com` continua
-   funcionando, mas o domínio próprio sobrevive a uma troca de hospedagem.
+O domínio da plataforma é **lagchat.com.br** (Registro.br, DNS no Cloudflare). O passo a passo completo (Cloudflare,
+Registro.br, Pages, e-mails, variáveis do Render e onde usar na Meta e no Mercado Pago) está em [dominio.md](dominio.md).
 
 ## Variáveis de ambiente (Render)
 
@@ -67,7 +64,7 @@ Em .NET, `__` separa seções (`IA__Gemini__ApiKey` = `IA:Gemini:ApiKey`).
 | `ChavesProtecao__Pasta` | não | — | pasta das chaves dos cookies. Vazia (o normal no Render), as chaves ficam no banco (tabela `chave_protecao`) e um deploy não desloga ninguém |
 | `Email__Smtp__Host`, `Email__Smtp__Porta`, `Email__Smtp__Usuario`, `Email__Smtp__Senha`, `Email__Remetente` | para o cadastro pelo site | Gmail: `smtp.gmail.com`, `587`, o seu Gmail, uma **senha de app** (Conta Google → Segurança → Senhas de app) | e-mail de confirmação do cadastro de loja. Sem eles, o link vai só para o log e o administrador ativa a loja à mão |
 | `Plataforma__Admins` | para o painel da plataforma | o seu e-mail de login (vários separados por vírgula) | quem vê e administra todas as lojas em Lojas da plataforma |
-| `Plataforma__UrlPainel` | não | `https://sistema-vendas-gestao.pages.dev/painel` (padrão) | endereço do painel nos links dos e-mails |
+| `Plataforma__UrlPainel` | não | `https://lagchat.com.br/painel` (padrão) | endereço do painel nos links dos e-mails |
 | `Plataforma__ChaveMestra` | sim, para lojas novas | `openssl rand -base64 32` | chave que cifra as credenciais de cada loja (tabela `credencial_loja`). Guarde uma cópia fora do Render: trocar ou perder a chave invalida as credenciais salvas |
 | `Simulador__Habilitado` | não | `false` | desliga o simulador de cliente na produção |
 | `WhatsApp__Provedor` | sim | `Meta` (ou remover: o padrão é Meta) | `Local` = ponte por QR, só para teste |

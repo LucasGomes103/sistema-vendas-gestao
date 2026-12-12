@@ -30,7 +30,7 @@ public class MercadoPagoOAuthOptions
 
     /// <summary>
     /// Endereço de retorno cadastrado na aplicação. Vazio: {origem do Plataforma__UrlPainel}/api/v1/mercadopago/oauth/retorno
-    /// (ex.: https://sistema-vendas-gestao.pages.dev/api/v1/mercadopago/oauth/retorno).
+    /// (ex.: https://lagchat.com.br/api/v1/mercadopago/oauth/retorno).
     /// </summary>
     public string? RedirectUri { get; set; }
 

@@ -28,7 +28,7 @@ services:
       # Host=...pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.xxxx;Password=...;SSL Mode=Require
       - key: ConnectionStrings__Banco
         sync: false
-      # Endereço público do Cloudflare Pages (ex.: https://ecsfish.pages.dev): usado no link do catálogo que o robô envia
+      # Endereço público da vitrine (https://lagchat.com.br): usado no link do catálogo que o robô envia
       - key: Vitrine__UrlBase
         sync: false
       - key: IA__Gemini__ApiKey
@@ -37,7 +37,7 @@ services:
       - key: IA__LimiteRespostasMes
         value: "1000"
       # Botão "Conectar Mercado Pago" (OAuth): aplicação do Mercado Pago da PLATAFORMA (Client ID e Client Secret).
-      # Na aplicação, cadastre a URL de redirecionamento https://sistema-vendas-gestao.pages.dev/api/v1/mercadopago/oauth/retorno
+      # Na aplicação, cadastre a URL de redirecionamento https://lagchat.com.br/api/v1/mercadopago/oauth/retorno
       - key: MercadoPago__OAuth__ClientId
         sync: false
       - key: MercadoPago__OAuth__ClientSecret
