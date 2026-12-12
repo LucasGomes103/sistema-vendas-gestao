@@ -554,3 +554,10 @@ concluído pela migração e não veem o passo a passo.
   nada é salvo e a resposta aponta a linha. Nome igual a um produto ativo (sem diferenciar maiúsculas) só soma estoque.
 - O estoque entra já liberado (sem quarentena) no primeiro local de venda da loja; se não houver, cria "Estoque da
   loja" ("Tanque de venda" no aquarismo). O produto aparece na vitrine na hora. Respeita o limite de produtos do plano.
+
+## Ajustes de layout
+
+- Dicas e erros dos campos com mais de uma linha (texto longo ou tela de celular) não ficam mais por cima do campo de
+  baixo: a mensagem ocupa espaço e empurra o resto (regra global em `styles.scss`, vale para todo o painel).
+- Configuração: o bloco "WhatsApp: quem o robô pode atender" não passa mais da borda no celular e tem o mesmo
+  espaçamento dos outros blocos.

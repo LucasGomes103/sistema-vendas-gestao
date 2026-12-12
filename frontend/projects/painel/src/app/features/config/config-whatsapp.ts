@@ -90,6 +90,15 @@ import { Confirmar } from '../../core/confirmar';
   `,
   styleUrl: './config-page.scss',
   styles: `
+    // Bloco solto na tela (fora do formulário do funil): mesmo respiro dos outros blocos de Configuração.
+    .bloco {
+      margin-top: 16px;
+
+      > * {
+        min-width: 0;
+      }
+    }
+
     .trava {
       display: grid;
       gap: 8px;
@@ -138,6 +147,7 @@ import { Confirmar } from '../../core/confirmar';
 
     .numeros {
       flex: 1;
+      min-width: 0;
     }
 
     .lista {
