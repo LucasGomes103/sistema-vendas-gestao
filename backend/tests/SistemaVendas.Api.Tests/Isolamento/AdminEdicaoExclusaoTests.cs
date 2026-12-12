@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -121,6 +122,21 @@ public class AdminEdicaoExclusaoTests(BancoDeTeste banco) : IClassFixture<BancoD
             Assert.Equal(("Nova", "loja-nova", "Pet"), (loja.Nome, loja.Slug, loja.Segmento));
             var dono = await db.Usuarios.IgnoreQueryFilters().SingleAsync(u => u.LojaId == id);
             Assert.Equal(("Ciclano", "ciclano@nova.teste"), (dono.Nome, dono.Email));
+            Assert.Equal("x", dono.SenhaHash); // sem NovaSenhaDono a senha fica como estava
+        }
+
+        // Dono esqueceu a senha: o administrador define uma nova (com as mesmas regras do cadastro).
+        var editar = new { nome = "Nova", slug = "loja-nova", segmento = "Pet", nomeDono = "Ciclano", emailDono = "ciclano@nova.teste" };
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await admin.PutAsJsonAsync(url, new { editar.nome, editar.slug, editar.segmento, editar.nomeDono, editar.emailDono, novaSenhaDono = "curta" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await admin.PutAsJsonAsync(url, new { editar.nome, editar.slug, editar.segmento, editar.nomeDono, editar.emailDono, novaSenhaDono = "SenhaNova123" })).StatusCode);
+        await using (var db = banco.Criar(null))
+        {
+            var dono = await db.Usuarios.IgnoreQueryFilters().SingleAsync(u => u.LojaId == id);
+            Assert.NotEqual(PasswordVerificationResult.Failed,
+                new PasswordHasher<SistemaVendas.Domain.Lojas.Usuario>().VerifyHashedPassword(dono, dono.SenhaHash, "SenhaNova123"));
+            Assert.True(await db.AuditoriaAdmin.AnyAsync(a => a.LojaAlvoId == id && a.Detalhe!.Contains("senha do dono redefinida")));
         }
     }
 }

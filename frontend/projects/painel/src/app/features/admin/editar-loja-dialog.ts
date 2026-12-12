@@ -5,13 +5,14 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { API, LojaAdmin, mensagemDeErro } from '../../core/api';
 
-/** Administrador da plataforma edita nome, endereço e tipo da loja e nome/e-mail do dono. */
+/** Administrador da plataforma edita nome, endereço e tipo da loja, nome/e-mail do dono e redefine a senha dele. */
 @Component({
   selector: 'app-editar-loja-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>Editar loja</h2>
@@ -52,6 +53,19 @@ import { API, LojaAdmin, mensagemDeErro } from '../../core/api';
               <mat-hint class="aviso">O dono passa a entrar com este e-mail e sai da sessão atual.</mat-hint>
             }
           </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Nova senha do dono</mat-label>
+            <input matInput [type]="verSenha() ? 'text' : 'password'" formControlName="novaSenhaDono" autocomplete="new-password" />
+            <button mat-icon-button matSuffix type="button" (click)="verSenha.set(!verSenha())"
+              [attr.aria-label]="verSenha() ? 'Esconder a senha' : 'Mostrar a senha'">
+              <mat-icon>{{ verSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (form.controls.novaSenhaDono.value) {
+              <mat-hint class="aviso">O dono passa a entrar com esta senha e sai das sessões abertas. Passe a senha para ele.</mat-hint>
+            } @else {
+              <mat-hint>Deixe vazio para manter a senha. Preencha só se o dono esqueceu.</mat-hint>
+            }
+          </mat-form-field>
         }
         @if (erro()) {
           <p class="erro">{{ erro() }}</p>
@@ -85,6 +99,7 @@ export class EditarLojaDialog {
 
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  protected readonly verSenha = signal(false);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nome: [this.loja.nome, [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
@@ -93,6 +108,7 @@ export class EditarLojaDialog {
     nomeDono: [this.loja.dono ?? '', this.loja.emailDono ? [Validators.required, Validators.minLength(2)] : []],
     emailDono: [this.loja.emailDono ?? '', this.loja.emailDono ? [Validators.required, Validators.email] : []],
     limiteRespostasIAMes: new FormControl<number | null>(this.loja.limiteIaProprio, [Validators.min(0), Validators.max(1_000_000)]),
+    novaSenhaDono: ['', [Validators.minLength(8), Validators.maxLength(128)]],
   });
 
   protected async salvar(): Promise<void> {
@@ -103,7 +119,7 @@ export class EditarLojaDialog {
       const v = this.form.getRawValue();
       const limite = v.limiteRespostasIAMes;
       await firstValueFrom(
-        this.http.put(`${API}/admin/lojas/${this.loja.id}`, { ...v, limiteRespostasIAMes: limite === null || `${limite}` === '' ? null : Number(limite) }),
+        this.http.put(`${API}/admin/lojas/${this.loja.id}`, { ...v, novaSenhaDono: v.novaSenhaDono || null, limiteRespostasIAMes: limite === null || `${limite}` === '' ? null : Number(limite) }),
       );
       this.ref.close(true);
     } catch (e) {

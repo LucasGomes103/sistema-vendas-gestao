@@ -55,8 +55,12 @@ public record AssinaturaAdminEntrada(string? Acao, string? Plano, int? Dias, Dat
 
 public record SuspenderEntrada(string? Motivo);
 
-/// <summary>LimiteRespostasIAMes vazio: padrão da plataforma; 0: sem limite.</summary>
-public record EditarLojaEntrada(string? Nome, string? Slug, string? Segmento, string? NomeDono, string? EmailDono, int? LimiteRespostasIAMes = null);
+/// <summary>
+/// LimiteRespostasIAMes vazio: padrão da plataforma; 0: sem limite. NovaSenhaDono vazia mantém a senha; preenchida,
+/// redefine a senha do dono (ele esqueceu) e encerra as sessões abertas dele.
+/// </summary>
+public record EditarLojaEntrada(string? Nome, string? Slug, string? Segmento, string? NomeDono, string? EmailDono, int? LimiteRespostasIAMes = null,
+    string? NovaSenhaDono = null);
 
 /// <summary>Para excluir, o administrador digita o endereço (slug) da loja: evita apagar a loja errada.</summary>
 public record ExcluirLojaEntrada(string? Confirmacao);
@@ -185,6 +189,8 @@ public static class AdminEndpoints
                     return Results.Problem("Informe um e-mail válido para o dono.", statusCode: StatusCodes.Status422UnprocessableEntity);
                 if (email != dono.Email && await db.Usuarios.IgnoreQueryFilters().AnyAsync(u => u.Email == email && u.Id != dono.Id, ct))
                     return Results.Problem("Este e-mail já é de outro usuário.", statusCode: StatusCodes.Status409Conflict);
+                if (!string.IsNullOrEmpty(e.NovaSenhaDono) && RegrasUsuario.ValidarSenha(e.NovaSenhaDono) is { } erroSenha)
+                    return Results.Problem(erroSenha, statusCode: StatusCodes.Status422UnprocessableEntity);
                 dono.Nome = nomeDono;
                 dono.Email = email;
             }
@@ -198,6 +204,12 @@ public static class AdminEndpoints
                 mudancas.Add($"limite da IA: {loja.LimiteRespostasIAMes?.ToString() ?? "padrão"} → {e.LimiteRespostasIAMes?.ToString() ?? "padrão"}");
             if (dono is not null && db.Entry(dono).Property(u => u.Nome).IsModified) mudancas.Add("nome do dono");
             if (dono is not null && db.Entry(dono).Property(u => u.Email).IsModified) mudancas.Add("e-mail do dono");
+            if (dono is not null && !string.IsNullOrEmpty(e.NovaSenhaDono))
+            {
+                // O carimbo da sessão deriva do hash: a senha nova derruba as sessões abertas do dono.
+                dono.SenhaHash = new Microsoft.AspNetCore.Identity.PasswordHasher<Usuario>().HashPassword(dono, e.NovaSenhaDono);
+                mudancas.Add("senha do dono redefinida");
+            }
             loja.Nome = nome;
             loja.Slug = slug;
             loja.Segmento = segmento;
