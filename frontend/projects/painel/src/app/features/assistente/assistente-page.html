@@ -91,12 +91,54 @@
 
         @case ('produtos') {
           <p class="explica">
-            O robô e a vitrine só oferecem o que tem saldo no estoque. Cadastre {{ tx.produtosMin() }} no catálogo e dê a
-            entrada da quantidade em Estoque. Basta um com saldo para este passo ficar pronto.
+            O robô e a vitrine só oferecem o que tem saldo no estoque. Cadastre aqui o que você vende, com a quantidade
+            que tem agora; fotos e detalhes você completa depois no Catálogo.
           </p>
-          <div class="sv-card bloco atalhos">
-            <a mat-stroked-button routerLink="/catalogo"><mat-icon>{{ tx.iconeProduto() }}</mat-icon> Abrir {{ tx.produtosMin() }}</a>
-            <a mat-stroked-button routerLink="/estoque"><mat-icon>{{ tx.iconeLocal() }}</mat-icon> Dar entrada no estoque</a>
+          <div class="sv-card bloco">
+            <div class="modo">
+              <button mat-button type="button" [class.escolhido]="!modoPlanilha()" (click)="modoPlanilha.set(false)"><mat-icon>edit</mat-icon> Um por vez</button>
+              <button mat-button type="button" [class.escolhido]="modoPlanilha()" (click)="modoPlanilha.set(true)"><mat-icon>table_view</mat-icon> Colar da planilha</button>
+            </div>
+            @if (modoPlanilha()) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Nome, preço e quantidade (uma linha por {{ tx.produtoMin() }})</mat-label>
+                <textarea matInput rows="8" [value]="planilha()" (input)="planilha.set($any($event.target).value)"
+                  placeholder="Camiseta branca P;49,90;10"></textarea>
+                <mat-hint>Copie as 3 colunas do Excel ou do Google Planilhas e cole aqui, ou separe com ponto e vírgula. Até 300 linhas.</mat-hint>
+              </mat-form-field>
+            } @else {
+              <form class="linha-produto" [formGroup]="formProduto" (ngSubmit)="adicionarProdutos()">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="nome">
+                  <mat-label>Nome {{ tx.doProduto() }}</mat-label>
+                  <input matInput formControlName="nome" maxlength="120" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Preço</mat-label>
+                  <span matTextPrefix>R$&nbsp;</span>
+                  <input matInput type="number" min="0" step="0.01" formControlName="preco" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Quantidade</mat-label>
+                  <input matInput type="number" min="0" step="1" formControlName="quantidade" />
+                </mat-form-field>
+              </form>
+            }
+            @if (errosProdutos().length) {
+              <ul class="erros">
+                @for (e of errosProdutos(); track $index) {
+                  <li>{{ e.linha > 0 ? 'Linha ' + e.linha + ': ' : '' }}{{ e.erro }}</li>
+                }
+              </ul>
+            }
+            @if (adicionados().length) {
+              <p class="ajuda">Adicionados agora: {{ adicionados().join(', ') }}.</p>
+            }
+            <div class="acoes-form">
+              <a mat-button routerLink="/catalogo">Abrir {{ tx.produtosMin() }}</a>
+              <button mat-flat-button type="button" (click)="adicionarProdutos()" [disabled]="ocupado() || (modoPlanilha() && !planilha().trim())">
+                <mat-icon>add</mat-icon> {{ modoPlanilha() ? 'Cadastrar todos' : 'Adicionar' }}
+              </button>
+            </div>
           </div>
         }
 

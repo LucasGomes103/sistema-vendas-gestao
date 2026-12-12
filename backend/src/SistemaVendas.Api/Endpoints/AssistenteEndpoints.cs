@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SistemaVendas.Api.Comum;
 using SistemaVendas.Application.Comum;
+using SistemaVendas.Domain.Catalogo;
+using SistemaVendas.Domain.Estoque;
 using SistemaVendas.Domain.Lojas;
 using SistemaVendas.Infrastructure.Assinaturas;
 using SistemaVendas.Infrastructure.Dados;
@@ -15,6 +17,11 @@ namespace SistemaVendas.Api.Endpoints;
 public record AssistenteSaida(bool Concluido, bool ProntaParaVender, int Resolvidos, int Total, IReadOnlyList<PassoAssistente> Passos);
 
 public record PularPassoEntrada(bool Pular);
+
+/// <summary>Produtos de uma vez: lista do formulário ou texto colado da planilha (nome, preço, quantidade).</summary>
+public record ProdutosRapidosEntrada(List<ProdutoRapido>? Itens, string? Planilha);
+
+public record ProdutosRapidosSaida(int Criados, int ComEstoque, IReadOnlyList<ErroDeLinha> Erros);
 
 /// <summary>Dados básicos da loja que o dono edita (no assistente e em Configuração). Horários em "HH:mm".</summary>
 public record DadosLojaDto(string? Nome, string? Segmento, string? HorarioInicio, string? HorarioFim, string? Slug = null);
@@ -70,6 +77,68 @@ public static class AssistenteEndpoints
             l.AssistenteConcluidoEm = null;
             await db.SaveChangesAsync(ct);
             return Results.Ok(await servico.SaidaAsync(l, ct));
+        });
+
+        // Cadastro rápido: cria os produtos e dá a entrada do estoque inicial já liberado, num local de venda padrão.
+        // Nada é salvo se alguma linha tiver erro (o dono corrige e manda de novo). Nome repetido só soma estoque.
+        grupo.MapPost("/produtos", async (ProdutosRapidosEntrada e, AppDbContext db, ILojaAtual loja, ServicoLimites limites,
+            ClaimsPrincipal user, CancellationToken ct) =>
+        {
+            var lojaId = loja.LojaId!.Value;
+            List<ProdutoRapido> itens;
+            List<ErroDeLinha> erros;
+            if (!string.IsNullOrWhiteSpace(e.Planilha))
+                (itens, erros) = RegrasImportacao.Ler(e.Planilha);
+            else
+            {
+                itens = (e.Itens ?? []).Take(RegrasImportacao.MaximoDeLinhas + 1).ToList();
+                erros = itens.Select((p, i) => RegrasImportacao.Validar(p.Nome, p.Preco, p.Quantidade) is { } erro ? new ErroDeLinha(i + 1, erro) : null)
+                    .OfType<ErroDeLinha>().ToList();
+                if (itens.Count > RegrasImportacao.MaximoDeLinhas)
+                    erros.Insert(0, new ErroDeLinha(0, $"Mande no máximo {RegrasImportacao.MaximoDeLinhas} produtos de cada vez."));
+            }
+            if (itens.Count == 0 && erros.Count == 0)
+                erros.Add(new ErroDeLinha(0, "Nenhum produto informado."));
+            if (erros.Count > 0)
+                return Results.UnprocessableEntity(new ProdutosRapidosSaida(0, 0, erros));
+
+            var existentes = (await db.Especies.Where(x => x.Ativo).ToListAsync(ct))
+                .GroupBy(x => x.NomePopular.Trim().ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First());
+            var novos = itens.Select(p => p.Nome.Trim().ToLowerInvariant()).Distinct().Count(n => !existentes.ContainsKey(n));
+            if (novos > 0 && await limites.ErroMaisProdutosAsync(lojaId, novos, ct) is { } passou)
+                return Results.UnprocessableEntity(new ProdutosRapidosSaida(0, 0, [new ErroDeLinha(0, passou)]));
+
+            var segmento = await db.Lojas.Where(l => l.Id == lojaId).Select(l => l.Segmento).FirstAsync(ct);
+            var local = await db.Tanques.Where(t => t.Ativo && t.Tipo == TipoTanque.Venda).OrderBy(t => t.Nome).FirstOrDefaultAsync(ct);
+            if (local is null)
+            {
+                local = new Tanque { LojaId = lojaId, Nome = Vocabulario.Para(segmento).Aquario ? "Tanque de venda" : "Estoque da loja", Tipo = TipoTanque.Venda };
+                db.Tanques.Add(local);
+            }
+
+            var usuarioId = Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var u) ? u : (Guid?)null;
+            int criados = 0, comEstoque = 0;
+            foreach (var p in itens)
+            {
+                var chave = p.Nome.Trim().ToLowerInvariant();
+                if (!existentes.TryGetValue(chave, out var especie))
+                {
+                    especie = new Especie { LojaId = lojaId, NomePopular = p.Nome.Trim(), Preco = p.Preco };
+                    db.Especies.Add(especie);
+                    existentes[chave] = especie;
+                    criados++;
+                }
+                if (p.Quantidade > 0)
+                {
+                    var (lote, mov) = RegrasEstoque.Receber(lojaId, especie.Id, local, null, p.Quantidade, null, 0, DateTimeOffset.UtcNow);
+                    mov.UsuarioId = usuarioId;
+                    db.Lotes.Add(lote);
+                    db.Movimentos.Add(mov);
+                    comEstoque++;
+                }
+            }
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new ProdutosRapidosSaida(criados, comEstoque, []));
         });
 
         var dados = app.MapGroup("/config/loja").WithTags("Assistente").RequireAuthorization(AuthEndpoints.PoliticaDono);

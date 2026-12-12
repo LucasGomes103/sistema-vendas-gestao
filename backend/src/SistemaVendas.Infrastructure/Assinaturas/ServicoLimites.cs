@@ -86,6 +86,16 @@ public class ServicoLimites(AppDbContext db, ServicoAssinatura assinaturas)
             : $"O plano {plano.Nome} permite até {limite:N0} produtos. Remova algum ou troque de plano em Assinatura.";
     }
 
+    /// <summary>Cabem mais <paramref name="novos"/> produtos no plano? (cadastro de vários de uma vez). Nulo = cabem.</summary>
+    public async Task<string?> ErroMaisProdutosAsync(Guid lojaId, int novos, CancellationToken ct)
+    {
+        if ((await assinaturas.EstadoAsync(lojaId, ct)).Plano is not { Produtos: { } limite } plano)
+            return null;
+        var ativos = await db.Especies.IgnoreQueryFilters().CountAsync(e => e.LojaId == lojaId && e.Ativo, ct);
+        return ativos + novos <= limite ? null
+            : $"O plano {plano.Nome} permite até {limite:N0} produtos e a loja já tem {ativos:N0}. Mande menos de uma vez ou troque de plano em Assinatura.";
+    }
+
     /// <summary>O plano da loja inclui o recurso? Isenta: sim.</summary>
     public async Task<bool> TemRecursoAsync(Guid lojaId, RecursoDoPlano recurso, CancellationToken ct) =>
         (await assinaturas.EstadoAsync(lojaId, ct)).Plano is not { } plano || recurso switch
