@@ -188,3 +188,19 @@ h3 {
   --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error);
   --mat-snack-bar-button-color: var(--mat-sys-on-error);
 }
+
+// Dica ou erro de campo com mais de uma linha (texto longo ou tela estreita): no padrão do Material a mensagem fica
+// por cima do campo de baixo. Quando o campo tem dica/erro, ela passa a ocupar espaço e empurra o resto da tela.
+// Campos sem dica seguem com o mesmo espaço de sempre, então nada pula de lugar.
+.mat-mdc-form-field-subscript-wrapper:has(mat-hint, mat-error, .mat-mdc-form-field-hint, .mat-mdc-form-field-error) {
+  &::before {
+    content: unset;
+  }
+
+  .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field-error-wrapper {
+    position: static;
+    // O mesmo respiro que o Material reserva embaixo do campo, para a dica não encostar no campo seguinte.
+    padding-bottom: 8px;
+  }
+}
