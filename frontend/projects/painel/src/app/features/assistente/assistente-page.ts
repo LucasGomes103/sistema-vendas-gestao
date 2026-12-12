@@ -77,6 +77,17 @@ export class AssistentePage {
     horarioFim: ['18:00', Validators.required],
   });
 
+  // Passo "Produtos": um por vez ou colando da planilha.
+  protected readonly modoPlanilha = signal(false);
+  protected readonly planilha = signal('');
+  protected readonly errosProdutos = signal<{ linha: number; erro: string }[]>([]);
+  protected readonly adicionados = signal<string[]>([]);
+  protected readonly formProduto = inject(FormBuilder).nonNullable.group({
+    nome: ['', [Validators.required, Validators.maxLength(120)]],
+    preco: [null as number | null, [Validators.required, Validators.min(0)]],
+    quantidade: [1, [Validators.required, Validators.min(0), Validators.max(100000)]],
+  });
+
   // Passo "Robô": respostas prontas e follow-ups (o resto do funil fica em Configuração).
   protected readonly funil = httpResource<ConfigFunil>(() => `${API}/config/funil`);
   protected readonly formRobo = inject(FormBuilder).nonNullable.group({
@@ -158,6 +169,37 @@ export class AssistentePage {
       await this.assistente.carregar();
       await this.avancar();
     });
+  }
+
+  protected async adicionarProdutos(): Promise<void> {
+    const planilha = this.modoPlanilha();
+    if (!planilha && this.formProduto.invalid) {
+      this.formProduto.markAllAsTouched();
+      return;
+    }
+    const v = this.formProduto.getRawValue();
+    const corpo = planilha
+      ? { planilha: this.planilha() }
+      : { itens: [{ nome: v.nome.trim(), preco: Number(v.preco), quantidade: Number(v.quantidade) }] };
+    this.ocupado.set(true);
+    this.errosProdutos.set([]);
+    try {
+      const r = await firstValueFrom(this.http.post<{ criados: number; comEstoque: number }>(`${API}/config/assistente/produtos`, corpo));
+      if (planilha) {
+        this.planilha.set('');
+        this.snack.open(`${r.criados} cadastrados e ${r.comEstoque} com estoque.`, undefined, { duration: 4000 });
+      } else {
+        this.adicionados.update((l) => [...l, `${v.nome.trim()} (${v.quantidade})`]);
+        this.formProduto.reset({ nome: '', preco: null, quantidade: 1 });
+      }
+      await this.assistente.carregar();
+    } catch (e) {
+      const erros = (e as { error?: { erros?: { linha: number; erro: string }[] } }).error?.erros;
+      if (erros?.length) this.errosProdutos.set(erros);
+      else this.snack.open(mensagemDeErro(e), 'OK', { duration: 6000 });
+    } finally {
+      this.ocupado.set(false);
+    }
   }
 
   protected async salvarRobo(): Promise<void> {

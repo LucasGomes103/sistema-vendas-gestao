@@ -544,3 +544,13 @@ concluído pela migração e não veem o passo a passo.
   "Concluir" no último passo) leva para Conversas se a loja já está pronta para vender, senão para Configuração.
 - Em Configuração, o bloco **Primeiros passos** mostra quantos passos faltam e reabre o assistente.
 - No modo suporte do super admin o assistente não abre sozinho.
+
+### Cadastro rápido de produtos no assistente
+
+- No passo **Produtos e estoque**, o dono cadastra o que vende com a quantidade que tem: um por vez (nome, preço,
+  quantidade) ou **colando da planilha** (até 300 linhas; colunas nome, preço e quantidade copiadas do Excel/Google
+  Planilhas ou separadas por ponto e vírgula; preço como "R$ 1.234,50" ou "12.50"; a linha de títulos é ignorada).
+- Rota `POST /config/assistente/produtos` (`{ itens: [...] }` ou `{ planilha: "..." }`). Se alguma linha tiver erro,
+  nada é salvo e a resposta aponta a linha. Nome igual a um produto ativo (sem diferenciar maiúsculas) só soma estoque.
+- O estoque entra já liberado (sem quarentena) no primeiro local de venda da loja; se não houver, cria "Estoque da
+  loja" ("Tanque de venda" no aquarismo). O produto aparece na vitrine na hora. Respeita o limite de produtos do plano.
