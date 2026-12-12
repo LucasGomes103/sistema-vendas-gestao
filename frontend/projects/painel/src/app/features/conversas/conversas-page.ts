@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, input, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog } from '@angular/material/dialog';
@@ -73,7 +73,8 @@ export class ConversasPage {
   protected readonly erro = signal<string | null>(null);
 
   // Simulador de cliente (só em desenvolvimento; as respostas dessas conversas nunca saem pela Meta).
-  protected readonly simulando = signal(false);
+  // Vindo do assistente de configuração (?simular=1), o simulador já abre.
+  protected readonly simulando = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('simular') === '1');
   protected readonly simTelefone = signal('11987654321');
   protected readonly simNome = signal('Cliente teste');
   protected readonly simTexto = signal('');

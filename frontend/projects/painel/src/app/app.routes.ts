@@ -67,6 +67,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/metricas/metricas-page').then((m) => m.MetricasPage),
       },
       {
+        path: 'primeiros-passos',
+        title: 'Primeiros passos',
+        canActivate: [exigeDono],
+        loadComponent: () => import('./features/assistente/assistente-page').then((m) => m.AssistentePage),
+      },
+      {
         path: 'config',
         title: 'Configuração',
         loadComponent: () => import('./features/config/config-page').then((m) => m.ConfigPage),

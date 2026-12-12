@@ -663,3 +663,39 @@ export interface UsoDoPlano {
   respostasIa: number;
   limiteRespostasIa: number;
 }
+
+/** Passo do assistente de configuração da loja. */
+export type IdPassoAssistente = 'loja' | 'produtos' | 'whatsapp' | 'pagamento' | 'frete' | 'robo' | 'simulador';
+
+export interface PassoAssistente {
+  id: IdPassoAssistente;
+  titulo: string;
+  feito: boolean;
+  pulado: boolean;
+  /** Falso quando o plano não tem o recurso (frete no plano sem entregas). */
+  disponivel: boolean;
+  obrigatorio: boolean;
+}
+
+export interface Assistente {
+  /** O dono terminou ou dispensou o passo a passo. */
+  concluido: boolean;
+  prontaParaVender: boolean;
+  resolvidos: number;
+  total: number;
+  passos: PassoAssistente[];
+}
+
+export interface DadosLoja {
+  nome: string;
+  segmento: string | null;
+  horarioInicio: string;
+  horarioFim: string;
+  slug?: string;
+}
+
+/** Sugestões do tipo de loja (pode escrever outro). Aquarismo mantém espécie, tanque e quarentena. */
+export const TIPOS_DE_LOJA = [
+  'Aquarismo', 'Pet shop', 'Roupas e acessórios', 'Calçados', 'Autopeças', 'Cosméticos e perfumaria',
+  'Alimentos e bebidas', 'Eletrônicos', 'Casa e decoração', 'Papelaria', 'Plantas e jardinagem', 'Outro',
+];

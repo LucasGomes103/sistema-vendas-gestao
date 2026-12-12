@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { firstValueFrom } from 'rxjs';
-import { API, mensagemDeErro } from '../../core/api';
+import { API, TIPOS_DE_LOJA, mensagemDeErro } from '../../core/api';
 
 interface SlugSaida {
   slug: string;
@@ -138,11 +138,8 @@ export function sugerirSlug(nome: string): string {
   `,
 })
 export class CadastroPage {
-  /** Sugestões do tipo de loja (pode escrever outro). Aquarismo mantém espécie, tanque e quarentena. */
-  protected readonly tiposSugeridos = [
-    'Aquarismo', 'Pet shop', 'Roupas e acessórios', 'Calçados', 'Autopeças', 'Cosméticos e perfumaria',
-    'Alimentos e bebidas', 'Eletrônicos', 'Casa e decoração', 'Papelaria', 'Plantas e jardinagem', 'Outro',
-  ];
+  /** Sugestões do tipo de loja (pode escrever outro). */
+  protected readonly tiposSugeridos = TIPOS_DE_LOJA;
   private readonly http = inject(HttpClient);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
