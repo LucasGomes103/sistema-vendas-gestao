@@ -498,3 +498,10 @@ Para a ida à produção (custos, variáveis, segurança, LGPD), ver [producao/c
 - As três páginas são HTML estático em `frontend/site` (o build copia para a raiz da publicação) e não passam pelas
   Functions. A API só redireciona `/privacidade` e `/termos` para o site, para que endereços antigos continuem valendo.
 - O endereço `inicio` passou a ser reservado (não pode ser usado como endereço de loja).
+
+## Senha esquecida do dono (super admin)
+
+- Em **Plataforma → Lojas → Editar**, o campo **Nova senha do dono** redefine a senha de quem é dono da loja (mesmas
+  regras do cadastro: 8 caracteres, com letra e número). Vazio mantém a senha. As sessões abertas do dono caem, e a
+  auditoria registra "senha do dono redefinida" (sem a senha).
+- Para alguém da equipe, o próprio dono já redefine em **Usuários**.
