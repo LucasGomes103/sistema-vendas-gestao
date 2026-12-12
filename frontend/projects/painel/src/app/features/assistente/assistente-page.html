@@ -1,0 +1,192 @@
+<header class="sv-cabecalho-pagina">
+  <div>
+    <h1>Primeiros passos</h1>
+    <p>Deixe a loja pronta para vender. Dá para pular um passo e voltar depois; o que já estiver pronto se marca sozinho.</p>
+  </div>
+  <button mat-button type="button" (click)="concluir()" [disabled]="ocupado()">
+    <mat-icon>close</mat-icon> Fechar assistente
+  </button>
+</header>
+
+@if (assistente.valor(); as a) {
+  <div class="progresso">
+    <span>{{ a.resolvidos }} de {{ a.total }} passos</span>
+    <mat-progress-bar mode="determinate" [value]="porcentagem()" />
+    @if (a.prontaParaVender) {
+      <span class="sv-selo ok"><mat-icon>check_circle</mat-icon>Pronta para vender</span>
+    }
+  </div>
+}
+
+<div class="layout">
+  <nav class="lista" aria-label="Passos">
+    @for (p of passos(); track p.id; let i = $index) {
+      <button type="button" class="item" [class.ativo]="p.id === atual()" [class.feito]="p.feito" [class.pulado]="p.pulado" (click)="ir(p.id)">
+        <span class="marca">
+          @if (p.feito) {
+            <mat-icon>check</mat-icon>
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+        <span class="texto">
+          <strong>{{ p.titulo }}</strong>
+          <small>{{ p.feito ? 'Pronto' : p.pulado ? 'Para depois' : p.obrigatorio ? 'Necessário para vender' : 'Recomendado' }}</small>
+        </span>
+      </button>
+    }
+  </nav>
+
+  <section class="conteudo">
+    @if (assistente.valor() === null) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (passo(); as p) {
+      <div class="titulo-passo">
+        <mat-icon>{{ icones[p.id] }}</mat-icon>
+        <h2>{{ p.titulo }}</h2>
+        @if (p.feito) {
+          <span class="sv-selo ok"><mat-icon>check_circle</mat-icon>Pronto</span>
+        } @else if (p.pulado) {
+          <span class="sv-selo info">Para depois</span>
+        }
+      </div>
+
+      @switch (p.id) {
+        @case ('loja') {
+          <p class="explica">Confira como a loja aparece para os clientes e quando o robô deve dizer que a loja está aberta.</p>
+          <form class="sv-card bloco" [formGroup]="formLoja" (ngSubmit)="salvarLoja()">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nome da loja</mat-label>
+              <input matInput formControlName="nome" maxlength="120" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Tipo de loja</mat-label>
+              <input matInput formControlName="segmento" maxlength="60" [matAutocomplete]="tipos" />
+              <mat-autocomplete #tipos="matAutocomplete">
+                @for (t of tiposSugeridos; track t) {
+                  <mat-option [value]="t">{{ t }}</mat-option>
+                }
+              </mat-autocomplete>
+              <mat-hint>O robô usa para falar do jeito da sua loja.</mat-hint>
+            </mat-form-field>
+            <div class="grade">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Abre às</mat-label>
+                <input matInput type="time" formControlName="horarioInicio" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Fecha às</mat-label>
+                <input matInput type="time" formControlName="horarioFim" />
+              </mat-form-field>
+            </div>
+            @if (dados.value()?.slug; as slug) {
+              <p class="ajuda">Endereço da vitrine: <b>/{{ slug }}</b> (não muda depois do cadastro).</p>
+            }
+            <div class="acoes-form">
+              <button mat-flat-button type="submit" [disabled]="ocupado()"><mat-icon>save</mat-icon> Salvar e continuar</button>
+            </div>
+          </form>
+        }
+
+        @case ('produtos') {
+          <p class="explica">
+            O robô e a vitrine só oferecem o que tem saldo no estoque. Cadastre {{ tx.produtosMin() }} no catálogo e dê a
+            entrada da quantidade em Estoque. Basta um com saldo para este passo ficar pronto.
+          </p>
+          <div class="sv-card bloco atalhos">
+            <a mat-stroked-button routerLink="/catalogo"><mat-icon>{{ tx.iconeProduto() }}</mat-icon> Abrir {{ tx.produtosMin() }}</a>
+            <a mat-stroked-button routerLink="/estoque"><mat-icon>{{ tx.iconeLocal() }}</mat-icon> Dar entrada no estoque</a>
+          </div>
+        }
+
+        @case ('whatsapp') {
+          <p class="explica">
+            Conecte o número de WhatsApp da loja. O melhor é um número só da loja (não o pessoal). Depois de conectar,
+            escolha quem o robô pode atender: no começo, deixe só o seu número na lista para testar.
+          </p>
+          <app-config-whatsapp-oficial />
+          <app-config-whatsapp />
+        }
+
+        @case ('pagamento') {
+          <p class="explica">
+            O Pix com a chave da loja já basta para vender: o cliente paga e manda o comprovante. O cartão pelo Mercado Pago
+            é opcional e confirma o pagamento sozinho.
+          </p>
+          <app-config-pix />
+          <app-config-cartao />
+        }
+
+        @case ('frete') {
+          <p class="explica">
+            Informe o CEP de onde saem as entregas e quanto cobrar por distância. O robô calcula o frete pelo CEP do cliente
+            e nunca inventa valor. Se a loja só faz retirada, pode pular.
+          </p>
+          <app-config-frete />
+        }
+
+        @case ('robo') {
+          <p class="explica">
+            O robô responde sozinho com IA e chama você quando o cliente pede um atendente. Revise as mensagens que ele usa;
+            o resto dos prazos do funil fica em Configuração.
+          </p>
+          <app-config-ia />
+          <form class="sv-card bloco" [formGroup]="formRobo" (ngSubmit)="salvarRobo()">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Quando perguntam do frete</mat-label>
+              <textarea matInput rows="2" formControlName="textoFrete"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Quando chama um vendedor</mat-label>
+              <textarea matInput rows="2" formControlName="textoChamarVendedor"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Lembrete para quem parou de responder</mat-label>
+              <textarea matInput rows="2" formControlName="textoFollowup1"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Segundo lembrete (novidade ou condição)</mat-label>
+              <textarea matInput rows="2" formControlName="textoFollowup2"></textarea>
+            </mat-form-field>
+            <div class="acoes-form">
+              <button mat-flat-button type="submit" [disabled]="ocupado() || !funil.hasValue()"><mat-icon>check</mat-icon> Está bom, continuar</button>
+            </div>
+          </form>
+        }
+
+        @case ('simulador') {
+          <p class="explica">
+            Converse com o robô como se fosse um cliente, sem usar o WhatsApp de verdade. Pergunte por um
+            {{ tx.item() }}, peça o frete e veja como ele responde. A conversa de teste não entra nas métricas.
+          </p>
+          <div class="sv-card bloco atalhos">
+            <a mat-flat-button routerLink="/conversas" [queryParams]="{ simular: 1 }"><mat-icon>science</mat-icon> Abrir o simulador</a>
+          </div>
+        }
+      }
+
+      <footer class="navegacao">
+        <button mat-button type="button" (click)="voltar()" [disabled]="indice() === 0 || ocupado()">
+          <mat-icon>arrow_back</mat-icon> Voltar
+        </button>
+        <span class="espaco"></span>
+        @if (!p.feito) {
+          @if (p.pulado) {
+            <button mat-button type="button" (click)="desfazerPulo()" [disabled]="ocupado()">Marcar como pendente</button>
+          } @else {
+            <button mat-button type="button" (click)="pular()" [disabled]="ocupado()">Deixar para depois</button>
+          }
+          @if (p.id !== 'loja' && p.id !== 'robo') {
+            <button mat-stroked-button type="button" (click)="conferir()" [disabled]="ocupado()"><mat-icon>refresh</mat-icon> Conferir</button>
+          }
+        }
+        @if (p.feito || p.pulado || (p.id !== 'loja' && p.id !== 'robo')) {
+          <button mat-flat-button type="button" (click)="avancar()" [disabled]="ocupado()">
+            {{ ultimo() ? 'Concluir' : 'Próximo' }} <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </button>
+        }
+      </footer>
+    }
+  </section>
+</div>

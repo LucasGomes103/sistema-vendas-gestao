@@ -14,6 +14,7 @@ import { atualizarACada } from '../core/atualizar';
 import { SinoAlertas } from './sino-alertas';
 import { Termos } from '../core/termos';
 import { AssinaturaAtual } from '../core/assinatura';
+import { AssistenteLoja } from '../core/assistente';
 
 interface ItemMenu {
   rota: string;
@@ -48,9 +49,11 @@ export class Shell {
   private readonly dialog = inject(MatDialog);
   private readonly alertas = inject(AlertasQuentes);
   protected readonly assinatura = inject(AssinaturaAtual);
+  private readonly assistente = inject(AssistenteLoja);
 
   constructor() {
     void this.assinatura.carregar();
+    void this.abrirAssistenteSePendente();
     // Entregador não atende conversas: sem alertas de cliente quente, e o painel dele é só a agenda de entregas.
     if (!this.auth.ehEntregador()) {
       void this.alertas.atualizar();
@@ -59,6 +62,14 @@ export class Shell {
     effect(() => {
       if (this.auth.ehEntregador() && !this.url().startsWith('/entregas')) void this.router.navigateByUrl('/entregas');
     });
+  }
+
+  /** Loja nova: ao abrir o painel, o dono cai no assistente de configuração até concluir ou fechar. */
+  private async abrirAssistenteSePendente(): Promise<void> {
+    if (!this.auth.ehDono() || this.auth.modoSuporte()) return;
+    await this.assistente.carregar();
+    if (this.assistente.pendente() && !this.router.url.startsWith('/primeiros-passos') && !this.router.url.startsWith('/config'))
+      await this.router.navigateByUrl('/primeiros-passos');
   }
 
   private readonly url = toSignal(
@@ -73,6 +84,7 @@ export class Shell {
   protected readonly telaCheia = computed(() => /^\/conversas\/[^/]+/.test(this.url()));
 
   private readonly todos: ItemMenu[] = [
+    { rota: '/primeiros-passos', rotulo: 'Primeiros passos', icone: 'rocket_launch', dono: true, foraDaBarra: true },
     { rota: '/funil', rotulo: 'Funil', icone: 'view_kanban' },
     { rota: '/conversas', rotulo: 'Conversas', icone: 'chat' },
     { rota: '/pedidos', rotulo: 'Pedidos', icone: 'receipt_long' },
@@ -90,6 +102,8 @@ export class Shell {
     // Entregas só aparece quando o plano da loja inclui.
     const itens = this.todos
       .filter((i) => i.rota !== '/entregas' || this.assinatura.temEntregas())
+      // Primeiros passos só aparece enquanto o assistente está aberto (depois fica em Configuração).
+      .filter((i) => i.rota !== '/primeiros-passos' || (this.assistente.pendente() && !this.auth.modoSuporte()))
       .map((i) => (icones[i.rota] ? { ...i, icone: icones[i.rota] } : i));
     return this.auth.ehEntregador()
       ? itens.filter((i) => i.entregador)

@@ -18,11 +18,12 @@ import { ConfigWhatsAppOficialComponent } from './config-whatsapp-oficial';
 import { ConfigPixComponent } from './config-pix';
 import { ConfigIAComponent } from './config-ia';
 import { ConfigWhatsAppComponent } from './config-whatsapp';
+import { ConfigPrimeirosPassosComponent } from './config-primeiros-passos';
 
 /** Prazos do funil e respostas prontas. Mudar um prazo é editar aqui, não fazer deploy. */
 @Component({
   selector: 'app-config-page',
-  imports: [ConfigIAComponent, ConexaoWhatsAppComponent, ConfigWhatsAppComponent, ConfigFreteComponent, ConfigPixComponent, ConfigCartaoComponent, ConfigWhatsAppOficialComponent, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule],
+  imports: [ConfigPrimeirosPassosComponent, ConfigIAComponent, ConexaoWhatsAppComponent, ConfigWhatsAppComponent, ConfigFreteComponent, ConfigPixComponent, ConfigCartaoComponent, ConfigWhatsAppOficialComponent, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './config-page.html',
   styleUrl: './config-page.scss',

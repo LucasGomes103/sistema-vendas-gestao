@@ -530,3 +530,17 @@ da loja renova a sessão, então o menu já mostra o nome novo.
 
 As lojas que já existiam antes do assistente (ECS Fish, demo e as cadastradas até aqui) ficam com o assistente
 concluído pela migração e não veem o passo a passo.
+
+### Tela "Primeiros passos" (painel)
+
+- Loja nova: ao abrir o painel, o dono cai em **Primeiros passos** (`/primeiros-passos`) até concluir ou fechar o
+  assistente. O item aparece no menu enquanto o assistente está aberto (no celular, no menu da conta).
+- À esquerda, a lista dos passos com o que está pronto, o que ficou para depois e o que é necessário para vender;
+  no celular a lista rola de lado. Abre no primeiro passo que falta, e "Próximo" pula os que já ficaram prontos sozinhos.
+- Cada passo usa o mesmo bloco da tela de Configuração: dados da loja (nome, tipo, horário, novo), WhatsApp oficial e
+  quem o robô pode atender, Pix e cartão, frete por km, robô (uso da IA e as 4 mensagens prontas) e um botão que abre o
+  simulador em Conversas já aberto (`/conversas?simular=1`). Produtos leva ao Catálogo e ao Estoque.
+- "Deixar para depois" pula o passo; "Conferir" relê o checklist depois de configurar. "Fechar assistente" (ou
+  "Concluir" no último passo) leva para Conversas se a loja já está pronta para vender, senão para Configuração.
+- Em Configuração, o bloco **Primeiros passos** mostra quantos passos faltam e reabre o assistente.
+- No modo suporte do super admin o assistente não abre sozinho.
