@@ -8,10 +8,14 @@ O sistema atual é um **projeto teste**: serve para validar o fluxo com a ECS Fi
 
 | Parte | Endereço | Deploy |
 | --- | --- | --- |
-| Painel | https://sistema-vendas-gestao.pages.dev/painel | Cloudflare Pages, automático a cada push na `main` |
-| Vitrine | https://sistema-vendas-gestao.pages.dev/ecsfish | Cloudflare Pages |
+| Site (início, privacidade, termos) | https://lagchat.com.br | Cloudflare Pages (`frontend/site`), estático |
+| Painel | https://lagchat.com.br/painel | Cloudflare Pages, automático a cada push na `main` |
+| Vitrine | https://lagchat.com.br/ecsfish | Cloudflare Pages |
 | API + ponte do WhatsApp | https://sistema-vendas-api-0x0l.onrender.com | Render (plano grátis), automático a cada push na `main` |
 | Banco | Supabase (PostgreSQL, East US) | migrações aplicadas sozinhas quando a API sobe |
+
+Domínio `lagchat.com.br` registrado em 12/12/2026; configuração em [docs/producao/dominio.md](producao/dominio.md).
+O endereço antigo `sistema-vendas-gestao.pages.dev` continua funcionando.
 
 Toda mudança entra por pull request; o merge na `main` publica.
 
@@ -385,8 +389,8 @@ Para a ida à produção (custos, variáveis, segurança, LGPD), ver [producao/c
   aplicação da plataforma não estiver configurada.
 - **Configuração (Lucas):** criar no Mercado Pago (Suas integrações) uma aplicação da plataforma do tipo Checkout Pro
   com OAuth; em "URLs de redirecionamento" pôr
-  `https://sistema-vendas-gestao.pages.dev/api/v1/mercadopago/oauth/retorno`; em Webhooks, a URL
-  `https://sistema-vendas-gestao.pages.dev/api/v1/webhooks/mercadopago` com o evento Order; no Render, as variáveis
+  `https://lagchat.com.br/api/v1/mercadopago/oauth/retorno`; em Webhooks, a URL
+  `https://lagchat.com.br/api/v1/webhooks/mercadopago` com o evento Order; no Render, as variáveis
   `MercadoPago__OAuth__ClientId`, `MercadoPago__OAuth__ClientSecret` e `MercadoPago__OAuth__WebhookSecret`.
 
 ### Botão "Conectar WhatsApp" (Embedded Signup)
@@ -399,8 +403,8 @@ Para a ida à produção (custos, variáveis, segurança, LGPD), ver [producao/c
 - Um número só pode estar em uma loja. Colar o Phone Number ID e o token à mão continua possível.
 - **Configuração (Lucas):** no app da plataforma na Meta for Developers, adicionar o produto WhatsApp e o Facebook
   Login for Business; criar a configuração do Embedded Signup e copiar o Configuration ID; em "Domínios permitidos"
-  e "URIs de redirecionamento OAuth válidos" pôr `https://sistema-vendas-gestao.pages.dev`; webhook do WhatsApp em
-  `https://sistema-vendas-gestao.pages.dev/api/v1/webhooks/whatsapp` (campo messages) com o `WhatsApp__VerifyToken`;
+  e "URIs de redirecionamento OAuth válidos" pôr `https://lagchat.com.br`; webhook do WhatsApp em
+  `https://lagchat.com.br/api/v1/webhooks/whatsapp` (campo messages) com o `WhatsApp__VerifyToken`;
   no Render, `WhatsApp__EmbeddedSignup__AppId`, `WhatsApp__EmbeddedSignup__ConfigId`, `WhatsApp__AppSecret` e
   `WhatsApp__VerifyToken`. Para outras empresas usarem (fora das contas do Lucas), o app precisa da verificação da
   empresa e do acesso avançado (Tech Provider) na Meta.
@@ -476,8 +480,21 @@ Para a ida à produção (custos, variáveis, segurança, LGPD), ver [producao/c
 1. Render → `Assinaturas__MercadoPago__AccessToken` = Access Token de **produção** da conta do Mercado Pago do Lucas
    (para testar antes, o de um vendedor de teste). Opcional: `Assinaturas__MercadoPago__WebhookSecret`.
 2. Mercado Pago → Suas integrações → a aplicação → **Webhooks**: URL
-   `https://sistema-vendas-gestao.pages.dev/api/v1/webhooks/mercadopago` (ou `/api/v1/webhooks/assinatura`) com os
+   `https://lagchat.com.br/api/v1/webhooks/mercadopago` (ou `/api/v1/webhooks/assinatura`) com os
    eventos de **Planos e assinaturas** marcados, além do Order que já existe.
 3. E-mail: o SMTP do Gmail (`Email__Smtp__*`) já serve. Depois do domínio, dá para trocar pelo Resend
    (`Email__Resend__ApiKey` e `Email__Remetente` com o domínio verificado).
 4. Opcional: `Assinaturas__DiasCarencia` (padrão 7).
+
+## Domínio e site da marca
+
+- **Domínio:** `lagchat.com.br`, com DNS no Cloudflare. Passo a passo em [producao/dominio.md](producao/dominio.md).
+- **Página inicial** em `/`: apresenta a LAG CHAT (recursos, como funciona, planos) com botões para o cadastro e o
+  login. O painel continua em `/painel` e as vitrines em `/<loja>`.
+- **Política de privacidade** (`/privacidade`) e **termos de uso** (`/termos`) da plataforma, escritos para a
+  verificação da empresa na Meta, o app da Meta (Embedded Signup) e o app do Mercado Pago: papéis de controladora e
+  operadora na LGPD, dados recebidos da Meta e do Mercado Pago, provedores, transferência internacional, retenção,
+  instruções de exclusão de dados (`/privacidade#exclusao-de-dados`), planos, cobrança e regras para os clientes das lojas.
+- As três páginas são HTML estático em `frontend/site` (o build copia para a raiz da publicação) e não passam pelas
+  Functions. A API só redireciona `/privacidade` e `/termos` para o site, para que endereços antigos continuem valendo.
+- O endereço `inicio` passou a ser reservado (não pode ser usado como endereço de loja).

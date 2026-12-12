@@ -7,8 +7,8 @@ validado, o sistema atende outras lojas (multi-loja desde o primeiro dia).
 Os documentos de origem estão em [docs/iniciacao](docs/iniciacao). O que cada fase entregou, e como usar, está em
 [docs/funcionalidades.md](docs/funcionalidades.md).
 
-**Publicado:** painel em https://sistema-vendas-gestao.pages.dev/painel, vitrine em
-https://sistema-vendas-gestao.pages.dev/ecsfish e API em https://sistema-vendas-api-0x0l.onrender.com.
+**Publicado:** site em https://lagchat.com.br ([domínio](docs/producao/dominio.md)), painel em https://lagchat.com.br/painel, vitrine em
+https://lagchat.com.br/ecsfish e API em https://sistema-vendas-api-0x0l.onrender.com.
 O merge na `main` publica sozinho (Cloudflare Pages para o front, Render para a API, migrações aplicadas ao subir).
 
 **Produção de verdade:** esta é uma versão teste, toda no plano grátis. Para levar a uma loja em operação, veja

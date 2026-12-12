@@ -27,8 +27,8 @@ public class PlataformaOptions
     /// </summary>
     public string? LojaOriginal { get; set; }
 
-    /// <summary>Endereço do painel, usado nos links dos e-mails (confirmação de cadastro).</summary>
-    public string UrlPainel { get; set; } = "https://sistema-vendas-gestao.pages.dev/painel";
+    /// <summary>Endereço do painel, usado nos links dos e-mails, na volta do Mercado Pago e no site (privacidade e termos).</summary>
+    public string UrlPainel { get; set; } = "https://lagchat.com.br/painel";
 
     /// <summary>E-mails dos administradores da plataforma, separados por vírgula (Plataforma__Admins).</summary>
     public string? Admins { get; set; }
